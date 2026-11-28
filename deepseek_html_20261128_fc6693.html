@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hospital | Документы</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    min-height: 100vh;
+    padding: 30px 15px;
+    color: #222;
+  }
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.35);
+    overflow: hidden;
+  }
+  header {
+    background: #0d47a1;
+    color: #fff;
+    padding: 22px 30px;
+    text-align: center;
+  }
+  header h1 { font-size: 22px; letter-spacing: .5px; }
+  header p { font-size: 13px; opacity: .85; margin-top: 4px; }
+
+  /* ===== Стартовый экран ===== */
+  .start-screen {
+    padding: 50px 30px;
+    text-align: center;
+  }
+  .start-screen h2 {
+    font-size: 18px;
+    color: #0d47a1;
+    margin-bottom: 30px;
+  }
+  .start-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .start-btn {
+    flex: 1;
+    min-width: 220px;
+    max-width: 300px;
+    padding: 28px 20px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0d47a1;
+    background: #f0f6ff;
+    border: 2px solid #90caf9;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all .2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .start-btn .icon { font-size: 36px; }
+  .start-btn:hover {
+    background: #e3f2fd;
+    border-color: #0d47a1;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(13,71,161,.2);
+  }
+
+  .back-btn {
+    display: inline-block;
+    margin-bottom: 18px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0d47a1;
+    background: #f0f6ff;
+    border: 1.5px solid #90caf9;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .back-btn:hover { background: #e3f2fd; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  form { padding: 25px 30px; }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+
+  .field { display: flex; flex-direction: column; }
+  .field.full { grid-column: 1 / -1; }
+  label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0d47a1;
+    margin-bottom: 6px;
+  }
+  input, select, textarea {
+    padding: 10px 12px;
+    border: 1.5px solid #cfd8e3;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: border-color .2s, box-shadow .2s;
+    background: #fafcff;
+    font-family: inherit;
+  }
+  textarea { resize: vertical; min-height: 70px; }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #0d47a1;
+    box-shadow: 0 0 0 3px rgba(13,71,161,.15);
+  }
+
+  fieldset {
+    border: 1.5px solid #cfd8e3;
+    border-radius: 10px;
+    padding: 12px 16px 16px;
+    margin-top: 4px;
+  }
+  legend {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0d47a1;
+    padding: 0 6px;
+  }
+  .checkbox-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 18px;
+    margin-top: 8px;
+  }
+  @media (max-width: 600px) { .checkbox-list { grid-template-columns: 1fr; } }
+  .checkbox-list label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 400;
+    color: #333;
+    font-size: 14px;
+    cursor: pointer;
+    margin: 0;
+  }
+  .checkbox-list input[type=checkbox],
+  .sick-leave-row input[type=checkbox] {
+    width: 17px; height: 17px; accent-color: #0d47a1; cursor: pointer;
+  }
+
+  .dept-duties { margin-top: 12px; }
+  .dept-duty-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    padding: 10px 14px;
+    background: #f0f6ff;
+    border-radius: 8px;
+    border-left: 4px solid #0d47a1;
+  }
+  .dept-duty-row span {
+    font-weight: 600;
+    font-size: 13px;
+    color: #0d47a1;
+    min-width: 130px;
+  }
+  .dept-duty-row select { flex: 1; }
+
+  /* Плашка "Освободить от тяжелого труда" */
+  .sick-leave-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    background: #f0f6ff;
+    border-radius: 10px;
+    border-left: 4px solid #0d47a1;
+    margin-top: 4px;
+    flex-wrap: wrap;
+  }
+  .sick-leave-row label.main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: #0d47a1;
+    font-size: 14px;
+    cursor: pointer;
+    margin: 0;
+  }
+  .sick-leave-row select {
+    padding: 8px 12px;
+    min-width: 160px;
+  }
+  .sick-leave-row select:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  .btn {
+    display: block;
+    width: 100%;
+    margin-top: 22px;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    background: #0d47a1;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+  }
+  .btn:hover { background: #1565c0; }
+  .btn:active { transform: scale(.99); }
+
+  .result { padding: 0 30px 30px; display: none; }
+  .result.show { display: block; }
+  .result h2 {
+    font-size: 16px;
+    color: #0d47a1;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .copy-btn {
+    font-size: 12px;
+    padding: 6px 14px;
+    background: #e3f2fd;
+    color: #0d47a1;
+    border: 1px solid #90caf9;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .copy-btn:hover { background: #bbdefb; }
+  pre {
+    background: #0f1c33;
+    color: #d7e3ff;
+    padding: 18px;
+    border-radius: 10px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 13.5px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .hint { font-size: 12px; color: #777; margin-top: 6px; }
+  .limit-badge {
+    display: inline-block;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .limit-ok { background: #e8f5e9; color: #2e7d32; }
+  .limit-warn { background: #fff3e0; color: #e65100; }
+
+  .credits {
+    text-align: center;
+    font-size: 11px;
+    color: #b0b8c4;
+    padding: 14px 10px 20px;
+    user-select: none;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🏥 Hospital | Документы</h1>
+    <p>Заполните данные и получите готовую отыгровку</p>
+  </header>
+
+  <!-- ============ СТАРТОВЫЙ ЭКРАН ============ -->
+  <div class="start-screen page active" id="pageStart">
+    <h2>Что вы хотите сделать?</h2>
+    <div class="start-buttons">
+      <button type="button" class="start-btn" id="goUdo">
+        <span class="icon">📇</span>
+        Сделать удостоверение
+      </button>
+      <button type="button" class="start-btn" id="goSpravka">
+        <span class="icon">📄</span>
+        Выписать справку
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ СТРАНИЦА: УДОСТОВЕРЕНИЕ ============ -->
+  <div class="page" id="pageUdo">
+    <form id="udoForm">
+      <button type="button" class="back-btn" data-back>← Назад</button>
+      <div class="grid">
+        <div class="field">
+          <label for="udoFirstName">РП имя</label>
+          <input type="text" id="udoFirstName" placeholder="Например: Иван" required>
+        </div>
+        <div class="field">
+          <label for="udoLastName">РП фамилия</label>
+          <input type="text" id="udoLastName" placeholder="Например: Петров" required>
+        </div>
+
+        <div class="field">
+          <label for="udoGender">Пол</label>
+          <select id="udoGender" required>
+            <option value="">— выберите —</option>
+            <option value="male">Мужской</option>
+            <option value="female">Женский</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="udoPosition">Должность</label>
+          <select id="udoPosition" required>
+            <option value="">— выберите —</option>
+            <option>Санитар</option>
+            <option>Парамедик</option>
+            <option>Врач</option>
+            <option>Хирург</option>
+            <option>Зам. ГлавВрача</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <fieldset>
+            <legend>Отделы (порядок выбора сохраняется)</legend>
+            <div class="checkbox-list" id="udoDeptList"></div>
+          </fieldset>
+          <div class="dept-duties" id="udoDeptDuties"></div>
+        </div>
+
+        <div class="field full">
+          <label for="udoHeadSignature">Подпись руководителя отдела</label>
+          <input type="text" id="udoHeadSignature" placeholder="Например: L. Moon (можно оставить пустым — будет «-»)">
+        </div>
+      </div>
+
+      <button type="submit" class="btn">📇 Сгенерировать удостоверение</button>
+    </form>
+
+    <div class="result" id="udoResult">
+      <h2>
+        Готовая отыгровка
+        <button type="button" class="copy-btn" data-copy="udoOutput">📋 Копировать</button>
+      </h2>
+      <div id="udoLimitBadge" class="limit-badge"></div>
+      <pre id="udoOutput"></pre>
+      <p class="hint">Если отдел(ы) не выбраны или подпись руководителя не введена — в удостоверении ставится <b>-</b>.</p>
+    </div>
+  </div>
+
+  <!-- ============ СТРАНИЦА: СПРАВКА ============ -->
+  <div class="page" id="pageSpravka">
+    <form id="spravkaForm">
+      <button type="button" class="back-btn" data-back>← Назад</button>
+      <div class="grid">
+        <div class="field">
+          <label for="spravkaDoctorName">ИФ врача</label>
+          <input type="text" id="spravkaDoctorName" placeholder="Например: Иван Петров" required>
+        </div>
+        <div class="field">
+          <label for="spravkaGender">Пол врача</label>
+          <select id="spravkaGender" required>
+            <option value="">— выберите —</option>
+            <option value="male">Мужской</option>
+            <option value="female">Женский</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="spravkaDept">Отдел</label>
+          <select id="spravkaDept" required>
+            <option value="">— выберите —</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="spravkaPatient">ИФ пациента (родительный падеж)</label>
+          <input type="text" id="spravkaPatient" placeholder="Например: Ивана Петрова" required>
+        </div>
+
+        <div class="field full">
+          <label for="spravkaDiagnosis">Диагноз</label>
+          <input type="text" id="spravkaDiagnosis" placeholder="Например: ОРВИ" required>
+        </div>
+
+        <div class="field full">
+          <label for="spravkaRecommendations">Рекомендации</label>
+          <textarea id="spravkaRecommendations" placeholder="Например: Постельный режим, обильное питьё" required></textarea>
+        </div>
+
+        <div class="field full">
+          <label>Освободить от тяжелого труда</label>
+          <div class="sick-leave-row">
+            <label class="main">
+              <input type="checkbox" id="spravkaSickLeave">
+              Освободить от тяжелого труда на:
+            </label>
+            <select id="spravkaSickDays" disabled>
+              <option value="">— дней —</option>
+              <option value="1">1 рабочий день</option>
+              <option value="2">2 рабочих дня</option>
+              <option value="3">3 рабочих дня</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field full">
+          <label for="spravkaSignature">Подпись</label>
+          <input type="text" id="spravkaSignature" placeholder="Например: L. Moon" required>
+        </div>
+      </div>
+
+      <button type="submit" class="btn">📄 Сгенерировать справку</button>
+    </form>
+
+    <div class="result" id="spravkaResult">
+      <h2>
+        Готовая отыгровка
+        <button type="button" class="copy-btn" data-copy="spravkaOutput">📋 Копировать</button>
+      </h2>
+      <div id="spravkaLimitBadge" class="limit-badge"></div>
+      <pre id="spravkaOutput"></pre>
+      <p class="hint">Плашка «Освободить от тяжелого труда» появляется только если стоит галочка и выбран срок. Перенос строки <b>/do</b> — как в удостоверении.</p>
+    </div>
+  </div>
+
+  <div class="credits">
+    Разработчик: LomMoon RPM NORTH<br>
+    Тестировщики: Logan13, ssasalos. Спасибо!&lt;3
+  </div>
+</div>
+
+<script>
+  /* ================= Справочники ================= */
+  const DEPARTMENTS = [
+    "Психиатрия",
+    "Лаборатория",
+    "Морг",
+    "Офтальмология",
+    "Терапия",
+    "Военный врач",
+    "Школьный врач",
+    "СМП",
+    "Обучающий",
+    "Руководящий"
+  ];
+  const DEPT_DUTIES = ["работник", "Заведующий"];
+  const MAX_LEN = 255;
+
+  /* ================= Навигация между страницами ================= */
+  const pages = {
+    start: document.getElementById('pageStart'),
+    udo: document.getElementById('pageUdo'),
+    spravka: document.getElementById('pageSpravka')
+  };
+  function showPage(name) {
+    Object.values(pages).forEach(p => p.classList.remove('active'));
+    pages[name].classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.getElementById('goUdo').addEventListener('click', () => showPage('udo'));
+  document.getElementById('goSpravka').addEventListener('click', () => showPage('spravka'));
+  document.querySelectorAll('[data-back]').forEach(btn =>
+    btn.addEventListener('click', () => showPage('start'))
+  );
+
+  /* ================= УДОСТОВЕРЕНИЕ ================= */
+  const udoDeptListEl = document.getElementById('udoDeptList');
+  const udoDeptDutiesEl = document.getElementById('udoDeptDuties');
+  let udoSelectedOrder = [];
+
+  DEPARTMENTS.forEach(dept => {
+    const label = document.createElement('label');
+    label.innerHTML = `<input type="checkbox" value="${dept}"> ${dept}`;
+    udoDeptListEl.appendChild(label);
+  });
+
+  udoDeptListEl.addEventListener('change', (e) => {
+    const cb = e.target;
+    if (cb.type !== 'checkbox') return;
+    if (cb.checked) {
+      if (!udoSelectedOrder.includes(cb.value)) udoSelectedOrder.push(cb.value);
+    } else {
+      udoSelectedOrder = udoSelectedOrder.filter(d => d !== cb.value);
+    }
+    renderUdoDuties();
+  });
+
+  function renderUdoDuties() {
+    const prevValues = {};
+    udoDeptDutiesEl.querySelectorAll('select').forEach(sel => {
+      prevValues[sel.dataset.dept] = sel.value;
+    });
+    udoDeptDutiesEl.innerHTML = '';
+    udoSelectedOrder.forEach(dept => {
+      const row = document.createElement('div');
+      row.className = 'dept-duty-row';
+
+      const span = document.createElement('span');
+      span.textContent = dept;
+
+      const select = document.createElement('select');
+      select.dataset.dept = dept;
+      select.innerHTML = `<option value="">— должность в отделе —</option>`;
+      DEPT_DUTIES.forEach(d => {
+        select.innerHTML += `<option>${d}</option>`;
+      });
+      if (prevValues[dept]) select.value = prevValues[dept];
+
+      row.appendChild(span);
+      row.appendChild(select);
+      udoDeptDutiesEl.appendChild(row);
+    });
+  }
+
+  /* ================= Дата ================= */
+  function todayStr() {
+    const d = new Date();
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    return `${dd}.${mm}.${yyyy}`;
+  }
+
+  /* ================= Разбиение /do по лимиту ================= */
+  function splitDoLine(line, limit) {
+    if (line.length <= limit) return [line];
+    const parts = [];
+    let remaining = line;
+    while (remaining.length > limit) {
+      const slice = remaining.slice(0, limit + 1);
+      const lastPipe = slice.lastIndexOf('|');
+      if (lastPipe <= 0) {
+        parts.push(remaining.slice(0, limit));
+        remaining = remaining.slice(limit).trim();
+        continue;
+      }
+      parts.push(remaining.slice(0, lastPipe + 1).trimEnd());
+      remaining = remaining.slice(lastPipe + 1).trim();
+    }
+    if (remaining.length > 0) {
+      const prefix = '/do Далее написано: ';
+      if ((prefix + remaining).length > limit) {
+        const inner = splitDoLine(prefix + remaining, limit);
+        parts.push(...inner);
+      } else {
+        parts.push(prefix + remaining);
+      }
+    }
+    return parts;
+  }
+
+  /* ================= Утилита: убрать двойные "|" ================= */
+  // Склеиваем сегменты, убирая пустые и лишние разделители
+  function joinSegments(segments) {
+    return segments
+      .map(s => s.trim())
+      .filter(s => s.length > 0 && s !== '|')
+      .join(' | ');
+  }
+
+  /* ================= Генерация УДОСТОВЕРЕНИЯ ================= */
+  const udoForm = document.getElementById('udoForm');
+  const udoResultEl = document.getElementById('udoResult');
+  const udoOutputEl = document.getElementById('udoOutput');
+  const udoLimitBadge = document.getElementById('udoLimitBadge');
+
+  udoForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    const firstName = document.getElementById('udoFirstName').value.trim();
+    const lastName = document.getElementById('udoLastName').value.trim();
+    const gender = document.getElementById('udoGender').value;
+    const position = document.getElementById('udoPosition').value;
+    let headSignature = document.getElementById('udoHeadSignature').value.trim();
+    if (!headSignature) headSignature = '-';
+
+    const fullName = `${firstName} ${lastName}`;
+    const date = todayStr();
+    const isFemale = gender === 'female';
+    const tookOut = isFemale ? 'достала' : 'достал';
+    const putBack = isFemale ? 'положила' : 'положил';
+
+    let deptsStr = '-';
+    let dutiesStr = '-';
+
+    if (udoSelectedOrder.length > 0) {
+      const selects = udoDeptDutiesEl.querySelectorAll('select');
+      const dutyByDept = {};
+      for (const sel of selects) {
+        dutyByDept[sel.dataset.dept] = sel.value;
+      }
+      deptsStr = udoSelectedOrder.join(', ');
+      dutiesStr = udoSelectedOrder
+        .map(d => dutyByDept[d] ? dutyByDept[d] : '-')
+        .join(', ');
+    }
+
+    const doLine = joinSegments([
+      '/do В удостоверении указано: Hospital',
+      'Фотография 3×4',
+      `ИФ: ${fullName}`,
+      `Должность: ${position}`,
+      `Отдел: ${deptsStr}`,
+      `Должность в отделе: ${dutiesStr}`,
+      `Подпись руковод. отдела: ${headSignature}`,
+      `Дата: ${date}`,
+      'Подпись ГВ: LMoon'
+    ]);
+
+    const doLines = splitDoLine(doLine, MAX_LEN);
+
+    const text =
+`/me засунув руку в карман халата, быстрым и ${isFemale ? 'элегантным' : 'уже привычным'} движением ${tookOut} оттуда удостоверение сотрудника больницы, раскрыл${isFemale ? 'а' : ''} его и дал${isFemale ? 'а' : ''} изучить человеку напротив не передавая в руки
+${doLines.join('\n')}
+/me удостоверившись, что человек напротив ознакомился с удостоверением, ${putBack} удостоверение обратно в карман халата`;
+
+    const maxLineLen = Math.max(...doLines.map(l => l.length));
+    const wasSplit = doLines.length > 1;
+    udoLimitBadge.className = 'limit-badge ' + (wasSplit ? 'limit-warn' : 'limit-ok');
+    udoLimitBadge.textContent = wasSplit
+      ? `⚠️ Строка /do не влезала в ${MAX_LEN} символов — разбита на ${doLines.length} части. Макс. строка: ${maxLineLen}/${MAX_LEN}`
+      : `✅ Всё влезает — строка /do: ${maxLineLen}/${MAX_LEN} символов`;
+
+    udoOutputEl.textContent = text;
+    udoResultEl.classList.add('show');
+    udoResultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  /* ================= СПРАВКА ================= */
+  // Заполняем отделы в селекте справки
+  const spravkaDeptSelect = document.getElementById('spravkaDept');
+  DEPARTMENTS.forEach(dept => {
+    const opt = document.createElement('option');
+    opt.value = dept;
+    opt.textContent = dept;
+    spravkaDeptSelect.appendChild(opt);
+  });
+
+  // Чекбокс "Освободить от тяжелого труда"
+  const sickLeaveCheckbox = document.getElementById('spravkaSickLeave');
+  const sickLeaveDays = document.getElementById('spravkaSickDays');
+  sickLeaveCheckbox.addEventListener('change', () => {
+    sickLeaveDays.disabled = !sickLeaveCheckbox.checked;
+    if (!sickLeaveCheckbox.checked) sickLeaveDays.value = '';
+  });
+
+  /* ================= Генерация СПРАВКИ ================= */
+  const spravkaForm = document.getElementById('spravkaForm');
+  const spravkaResultEl = document.getElementById('spravkaResult');
+  const spravkaOutputEl = document.getElementById('spravkaOutput');
+  const spravkaLimitBadge = document.getElementById('spravkaLimitBadge');
+
+  spravkaForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    const doctorName = document.getElementById('spravkaDoctorName').value.trim();
+    const gender = document.getElementById('spravkaGender').value;
+    const dept = spravkaDeptSelect.value;
+    const patient = document.getElementById('spravkaPatient').value.trim();
+    const diagnosis = document.getElementById('spravkaDiagnosis').value.trim();
+    const recommendations = document.getElementById('spravkaRecommendations').value.trim();
+    const signature = document.getElementById('spravkaSignature').value.trim();
+
+    // Проверка: если галочка стоит, но срок не выбран — ошибка
+    const sickEnabled = sickLeaveCheckbox.checked;
+    const sickDaysVal = sickLeaveDays.value;
+    if (sickEnabled && !sickDaysVal) {
+      alert('Вы поставили галочку «Освободить от тяжелого труда», но не выбрали срок!');
+      sickLeaveDays.focus();
+      return;
+    }
+
+    const date = todayStr();
+    const isFemale = gender === 'female';
+    const tookDoc = isFemale ? 'взяла' : 'взял';
+    const started = isFemale ? 'начала' : 'начал';
+
+    // Сегменты /do
+    const segs = [
+      '/do В справке указано: Hospital',
+      `Врач ${doctorName} из отдела ${dept} осмотрел${isFemale ? 'а' : ''} пациента ${patient} и пришел${isFemale ? 'шла' : ''} к заключению.`,
+      `Диагноз: ${diagnosis}`,
+      `Рекомендации: ${recommendations}`
+    ];
+
+    // Плашка "Освободить от тяжелого труда" — только если галочка и срок выбран
+    if (sickEnabled && sickDaysVal) {
+      const dayWord = sickDaysVal === '1' ? 'рабочий день' : 'рабочих дня';
+      segs.push(`Освободить от тяжелого труда на: ${sickDaysVal} ${dayWord}`);
+    }
+
+    segs.push(`Дата осмотра: ${date}`);
+    segs.push(`Подпись: ${signature}`);
+    segs.push('Подпись ГВ: LMoon');
+    segs.push('Штамп Hospital');
+
+    const doLine = joinSegments(segs);
+
+    const doLines = splitDoLine(doLine, MAX_LEN);
+
+    const text =
+`/me достав из-под стола справку, ${tookDoc} ручку из под стола ${isFemale ? '' : 'и '}${started} внимательно заполнять справку
+${doLines.join('\n')}
+/todo Дописав справку, поставив штамп и передав ее человеку напротив : Вот, держите. Придерживайтесь рекомендаций и не болейте!`;
+
+    const maxLineLen = Math.max(...doLines.map(l => l.length));
+    const wasSplit = doLines.length > 1;
+    spravkaLimitBadge.className = 'limit-badge ' + (wasSplit ? 'limit-warn' : 'limit-ok');
+    spravkaLimitBadge.textContent = wasSplit
+      ? `⚠️ Строка /do не влезала в ${MAX_LEN} символов — разбита на ${doLines.length} части. Макс. строка: ${maxLineLen}/${MAX_LEN}`
+      : `✅ Всё влезает — строка /do: ${maxLineLen}/${MAX_LEN} символов`;
+
+    spravkaOutputEl.textContent = text;
+    spravkaResultEl.classList.add('show');
+    spravkaResultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  /* ================= Копирование ================= */
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.copy);
+      navigator.clipboard.writeText(target.textContent)
+        .then(() => {
+          const orig = btn.textContent;
+          btn.textContent = '✅ Скопировано!';
+          setTimeout(() => btn.textContent = orig, 1800);
+        })
+        .catch(() => alert('Не удалось скопировать. Выделите текст вручную.'));
+    });
+  });
+</script>
+</body>
+</html>
